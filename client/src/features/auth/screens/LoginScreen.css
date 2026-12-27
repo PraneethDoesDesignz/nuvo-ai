@@ -1,0 +1,163 @@
+:host {
+  display: grid;
+  min-height: 100dvh;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 430px);
+  justify-content: center;
+  gap: var(--space-7);
+  padding: var(--space-5) var(--space-4) var(--space-7);
+}
+main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--border);
+  mask:
+    url('/assets/patterns/nuvoai-open-frame-lines.svg') right bottom / 204px 120px,
+    linear-gradient(to bottom, transparent 60%, #000);
+  mask-composite: intersect;
+}
+h1 {
+  font: var(--type-display);
+  letter-spacing: var(--tracking-display);
+}
+p,
+label,
+button {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+label {
+  font-size: 0.9375rem;
+}
+input,
+button {
+  min-height: 52px;
+}
+input {
+  font-size: 1.125rem;
+}
+.step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+h1:focus {
+  outline: none; /* focused by script to announce the step, not a control */
+}
+form {
+  display: grid;
+  gap: 20px;
+  margin-top: var(--space-4);
+}
+.field {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+}
+.field input {
+  padding-right: 56px;
+}
+/* Edge adds its own reveal button. */
+input::-ms-reveal {
+  display: none;
+}
+.reveal {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+.reveal:hover {
+  background: transparent;
+  color: var(--action-hover);
+}
+.reveal svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.step img {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: #ffffff; /* QR codes need a light background in both themes */
+}
+button.secondary:not(:hover) {
+  background: var(--background);
+}
+.key {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+code,
+.code {
+  font-family: var(--font-figures);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+code {
+  font-size: var(--size-reading);
+}
+.code {
+  font-size: var(--size-h1);
+  letter-spacing: 0.2em;
+}
+aside {
+  display: none;
+}
+/* Narrower shapes would crop the illustration's subject. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  :host {
+    grid-template-columns: 1fr 1fr;
+  }
+  main {
+    justify-content: start;
+    padding: var(--space-7) var(--space-7) var(--space-7) clamp(var(--space-7), 6vw, 112px);
+  }
+  main::before {
+    mask-image:
+      url('/assets/patterns/nuvoai-open-frame-lines.svg'),
+      linear-gradient(100deg, transparent 50%, #000);
+  }
+  .step {
+    align-content: center;
+  }
+  aside {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100dvh;
+    align-items: end;
+    padding: var(--space-7);
+    background: var(--primary-600) url('/assets/marketing-content/nuvoai-sign-in-doodle.webp') right
+      center / cover;
+    color: #ffffff;
+  }
+  aside p {
+    font: var(--type-display);
+    font-size: clamp(2rem, 5.5vh, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+  }
+}

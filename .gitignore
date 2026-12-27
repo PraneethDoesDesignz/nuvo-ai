@@ -1,6 +1,7 @@
 # Secrets
 /credentials/
 .env
+/client/src/core/config/env.config.ts
 .env.*
 !.env.example
 *.pem
@@ -15,8 +16,8 @@ coverage/
 
 # Local tools
 .claude/settings.local.json
-supabase/.temp/
-supabase/.branches/
+/backend/supabase/.temp/
+/backend/supabase/.branches/
 
 # Project documents, kept on this laptop only
 /Reference Documents/

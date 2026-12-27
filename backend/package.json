@@ -1,0 +1,19 @@
+{
+  "name": "nuvoai-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env server/server.ts",
+    "typecheck": "tsc",
+    "test:server": "node --test server/*.test.ts",
+    "test:db": "node --test supabase/tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.2"
+  }
+}

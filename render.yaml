@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: nuvoai-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    # The deploy workflow triggers releases after the tests pass.
+    autoDeployTrigger: "off"
+    # The API has no packages to install.
+    buildCommand: node --version
+    startCommand: node server/server.ts
+    healthCheckPath: /health

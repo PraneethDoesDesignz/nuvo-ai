@@ -1,0 +1,121 @@
+<aside>
+  <p>New role.<br />Same you.</p>
+</aside>
+
+<main>
+  <span class="nuvo-logo" role="img" aria-label="NuvoAI"></span>
+
+  <div class="step">
+    @switch (step()) {
+      @case ('loading') {
+        <p class="loading muted" role="status"><app-loading-spinner />Checking your sign-in</p>
+      }
+      @case ('password') {
+        <h1>Sign In</h1>
+        <form (submit)="submitPassword($event, email.value, password.value)">
+          <label>
+            Email
+            <input
+              #email
+              type="email"
+              name="email"
+              autocomplete="username"
+              aria-describedby="login-error"
+              [attr.aria-invalid]="error()?.invalid"
+              required
+            />
+          </label>
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              #password
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              aria-describedby="login-error"
+              [attr.aria-invalid]="error()?.invalid"
+              required
+            />
+            <button
+              class="reveal"
+              type="button"
+              aria-label="Show password"
+              [attr.aria-pressed]="showPassword()"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                @if (showPassword()) {
+                  <path
+                    d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"
+                  />
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                  <path
+                    d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"
+                  />
+                  <path d="m2 2 20 20" />
+                } @else {
+                  <path
+                    d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+                  />
+                  <circle cx="12" cy="12" r="3" />
+                }
+              </svg>
+            </button>
+          </div>
+          <p id="login-error" class="error" role="alert">{{ error()?.message }}</p>
+          <button [disabled]="busy()">
+            {{ busy() ? 'Signing In…' : 'Sign In' }}
+            @if (busy()) {
+              <app-loading-spinner />
+            }
+          </button>
+        </form>
+      }
+      @default {
+        @if (setup(); as s) {
+          <h1 #setupHeading tabindex="-1">Set up your authenticator</h1>
+          <p>Scan this with an authenticator app. It gives you a code each time you sign in.</p>
+          <img [src]="s.qr" alt="QR code for your authenticator app" width="200" height="200" />
+          <div class="key">
+            <p class="muted">Can't scan it? Add this key to the app instead.</p>
+            <code>{{ s.secret }}</code>
+            <button class="secondary" type="button" (click)="copyKey(s.secret)">
+              <span role="status">{{ copied() ? 'Key copied' : 'Copy key' }}</span>
+            </button>
+          </div>
+        } @else {
+          <h1>Enter your code</h1>
+          <p>Open your authenticator app and find NuvoAI.</p>
+        }
+        <form (submit)="submitCode($event, code.value)">
+          <label>
+            6-digit code
+            <input
+              #code
+              class="code"
+              name="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="\s*(\d\s*){6}"
+              title="6 digits"
+              aria-describedby="login-error"
+              [attr.aria-invalid]="error()?.invalid"
+              required
+            />
+          </label>
+          <p id="login-error" class="error" role="alert">{{ error()?.message }}</p>
+          <button [disabled]="busy()">
+            {{ busy() ? 'Checking' : 'Confirm code' }}
+            @if (busy()) {
+              <app-loading-spinner />
+            }
+          </button>
+          <button class="secondary" type="button" [disabled]="busy()" (click)="startAgain()">
+            Back to sign in
+          </button>
+        </form>
+      }
+    }
+  </div>
+</main>
