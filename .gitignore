@@ -17,3 +17,6 @@ coverage/
 .claude/settings.local.json
 supabase/.temp/
 supabase/.branches/
+
+# Project documents, kept on this laptop only
+/Reference Documents/
