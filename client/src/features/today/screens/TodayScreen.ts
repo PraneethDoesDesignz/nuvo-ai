@@ -1,22 +1,19 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../auth';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Breadcrumbs, LoadingSpinner } from '../../../components';
+import { Resume, ResumeService } from '../../resume';
 
 @Component({
   selector: 'app-today',
-  imports: [DatePipe],
+  imports: [Breadcrumbs, DatePipe, LoadingSpinner, RouterLink],
   template: `
-    <header>
-      <span class="nuvo-logo" role="img" aria-label="NuvoAI"></span>
-      <button class="secondary" type="button" (click)="signOut()">Sign out</button>
-    </header>
-    <main>
+    <div class="page">
+      <app-breadcrumbs [trail]="[{ label: 'Today' }]" />
       <div class="title">
         <h1>Today</h1>
         <p class="muted">{{ today | date: 'EEEE, d MMMM' }}</p>
       </div>
-      <p class="error" role="alert">{{ error() }}</p>
       <div class="list">
         <section>
           <h2>New matches</h2>
@@ -28,74 +25,68 @@ import { AuthService } from '../../auth';
         </section>
         <section>
           <h2>Resume</h2>
-          <p class="muted">No resume yet. Its score and gaps will show here.</p>
+          <div class="resume">
+            @if (failed()) {
+              <p class="error" role="alert">Couldn't load your resume.</p>
+              <button class="secondary" type="button" (click)="load()">Try again</button>
+            } @else if (resume() === undefined) {
+              <p class="loading muted" role="status">Loading<app-loading-spinner /></p>
+            } @else {
+              @if (resume(); as r) {
+                <p>
+                  {{ r.file_name }}
+                  <span class="muted">Updated {{ r.created_at | date: 'd MMMM' }}</span>
+                </p>
+              } @else {
+                <p class="muted">No resume yet. Add one so jobs can be compared with it.</p>
+              }
+              <a routerLink="/resume">{{ resume() ? 'View resume' : 'Upload resume' }}</a>
+            }
+          </div>
         </section>
       </div>
-    </main>
+    </div>
   `,
   styles: `
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--space-3) var(--space-4);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-    main {
-      display: grid;
-      gap: var(--space-5);
-      max-width: 960px;
-      margin: 0 auto;
-      padding: var(--space-5) var(--space-4) var(--space-7);
-    }
     .title {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: var(--space-1) var(--space-4);
+      gap: var(--space-1) var(--space-2);
     }
-    .list {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      background: var(--surface);
-    }
-    section {
+    .resume {
       display: grid;
+      justify-items: start;
       gap: var(--space-1);
-      padding: var(--space-4);
     }
-    section + section {
-      border-top: 1px solid var(--border);
+    .resume span {
+      display: block;
     }
-    @media (min-width: 640px) {
-      header {
-        padding-inline: var(--space-6);
-      }
-      main {
-        padding: var(--space-6);
-      }
-      section {
-        grid-template-columns: 200px 1fr;
-        align-items: baseline;
-        padding: var(--space-5);
-      }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--target);
+      margin-bottom: calc(-1 * var(--target-overhang));
     }
   `,
 })
-export class TodayScreen {
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+export class TodayScreen implements OnInit {
+  private readonly resumeService = inject(ResumeService);
   protected readonly today = new Date();
-  protected readonly error = signal('');
+  protected readonly resume = signal<Resume | null | undefined>(undefined);
+  protected readonly failed = signal(false);
 
-  protected async signOut() {
+  ngOnInit() {
+    return this.load();
+  }
+
+  protected async load() {
+    this.failed.set(false);
     try {
-      await this.auth.signOut();
-      await this.router.navigateByUrl('/login');
+      this.resume.set(await this.resumeService.current());
     } catch {
-      this.error.set('Could not sign out. Try again.');
+      this.failed.set(true);
     }
   }
 }

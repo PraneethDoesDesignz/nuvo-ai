@@ -1,0 +1,120 @@
+<h2 class="hidden">Advice from NuvoAI</h2>
+<p class="error" role="alert">{{ error() }}</p>
+
+@if (writing()) {
+  <p class="opening" role="status">
+    Give me a moment, I'm rewriting your resume<app-loading-spinner />
+  </p>
+} @else if (advice()) {
+  <section class="paper" aria-labelledby="rewritten-title">
+    <h3 id="rewritten-title">Your Resume, Rewritten</h3>
+    <p class="muted">
+      I used only what your resume says, but check that every line is true before you send it. Your
+      saved resume hasn't changed.
+    </p>
+    <div class="text">
+      @for (row of rewritten(); track $index) {
+        <p [class.heading]="row.heading">{{ row.text }}</p>
+      }
+    </div>
+    <div class="actions">
+      <button type="button" (click)="copyAll()">
+        {{ copied()?.start === 0 ? copied()!.label : 'Copy Resume' }}
+      </button>
+      <button class="secondary" type="button" (click)="ask.emit()">Rewrite Again</button>
+    </div>
+  </section>
+
+  @if (edits().length) {
+    <p class="lead">What I Changed</p>
+  }
+
+  <div class="columns">
+    @for (edit of edits(); track edit.start) {
+      <article class="edit">
+        <header>
+          <h3>{{ edit.gap.where }}</h3>
+          <span class="tag points">{{ worth(edit.gap) }}</span>
+        </header>
+        <blockquote>{{ edit.gap.line }}</blockquote>
+        <div class="response">
+          <p class="reply rewrite">
+            <img src="/assets/icons/favicon.svg" alt="NuvoAI" width="40" height="40" />
+            <span class="hidden">Now: </span><ins>{{ edit.rewrite }}</ins>
+          </p>
+          @if (edit.note) {
+            <p>{{ edit.note }}</p>
+          }
+          <button class="secondary" type="button" (click)="copy(edit.start, edit.rewrite)">
+            {{ copied()?.start === edit.start ? copied()!.label : 'Copy' }}
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+} @else if (hasLines()) {
+  <div class="offer">
+    <div>
+      <p class="opening">
+        Want NuvoAI to go through your weakest lines and show you where to improvise?
+      </p>
+      <p class="muted">This will analyze and rewrite your resume text.</p>
+    </div>
+    <button type="button" (click)="ask.emit()">Yes, Show Me</button>
+  </div>
+} @else if (score().gaps.length) {
+  <p class="opening">
+    I couldn't find any work lines to rewrite, but there are a few things to sort out.
+  </p>
+}
+
+@if (!writing() && others().length) {
+  @if (hasLines()) {
+    <p class="lead">Also worth fixing</p>
+  }
+  <div class="columns">
+    @for (gap of others(); track $index) {
+      <article class="edit">
+        <header>
+          <h3>{{ gap.where }}</h3>
+          <span class="tag points">{{ worth(gap) }}</span>
+        </header>
+        @if (gap.line) {
+          <blockquote>{{ gap.line }}</blockquote>
+        }
+        <div class="response">
+          <p class="reply">
+            <img src="/assets/icons/favicon.svg" alt="NuvoAI" width="40" height="40" />{{
+              gap.fixes.join(' ')
+            }}
+          </p>
+          @if (gap.skills) {
+            <ul>
+              @for (skill of skillsOf(gap); track skill) {
+                <li class="tag skill">{{ skill }}</li>
+              }
+              @if (gap.skills.length > skillsOf(gap).length) {
+                <li class="muted">and {{ gap.skills.length - skillsOf(gap).length }} more</li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
+@if (score().gaps.length && !writing()) {
+  <div class="actions">
+    @if (hasMore()) {
+      <button
+        class="secondary"
+        type="button"
+        [attr.aria-expanded]="showAll()"
+        (click)="showAll.set(!showAll())"
+      >
+        {{ showAll() ? 'Show Less' : 'Show All ' + score().gaps.length + ' Suggestions' }}
+      </button>
+    }
+    <a routerLink="/resume">Edit Resume</a>
+  </div>
+}

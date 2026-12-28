@@ -1,0 +1,65 @@
+<a class="home" routerLink="/" aria-label="NuvoAI home"><span class="nuvo-logo"></span></a>
+
+<div class="toggle">
+  <button
+    #toggle
+    type="button"
+    aria-controls="site-menu"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <span></span>
+    <span></span>
+  </button>
+</div>
+
+<div id="site-menu" class="menu" [class.open]="menuOpen()">
+  <!-- Icons: Lucide, ISC License, https://lucide.dev/license -->
+  <nav aria-label="Main">
+    @for (group of groups; track $index) {
+      <div
+        class="group"
+        [attr.role]="group.name ? 'group' : null"
+        [attr.aria-label]="group.name || null"
+        [style.--i]="$index"
+      >
+        @if (group.name) {
+          <p aria-hidden="true">{{ group.name }}</p>
+        }
+        @for (item of group.items; track item.link) {
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+            (click)="menuOpen.set(false)"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              @for (path of item.icon; track path) {
+                <path [attr.d]="path" />
+              }
+            </svg>
+            {{ item.label }}
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="account">
+    <button class="secondary" type="button" (click)="signOut()">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </svg>
+      Sign out
+    </button>
+  </div>
+</div>
+
+<main [inert]="menuOpen()">
+  <p class="error" role="alert">{{ error() }}</p>
+  <router-outlet />
+</main>

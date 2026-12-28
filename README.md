@@ -90,6 +90,7 @@ Copy `.env.example` to `.env` in the main folder and fill it in.
 | `SUPABASE_URL` | **Connect** in the Supabase dashboard | No |
 | `SUPABASE_PUBLISHABLE_KEY` | **Project Settings → API Keys** | No |
 | `SUPABASE_DB_URL` | **Connect → Direct → Session pooler** | **Yes** |
+| `GROQ_API_KEY` | A free key from [console.groq.com](https://console.groq.com). Turn on zero data retention in its data controls first. | **Yes** |
 
 Git ignores `.env`. Only the first two values are copied into the web app.
 
@@ -106,11 +107,17 @@ npx supabase@3 db push --remote
 
 ### 5. Start the app
 
-From the main folder:
+From the main folder, start the web app and the API server in two terminals:
 
 ```bash
 npm start --prefix client
 ```
+
+```bash
+npm start --prefix backend
+```
+
+Only resume scoring needs the API server.
 
 Open [http://localhost:4200](http://localhost:4200), sign in, and scan the QR code with your authenticator app.
 
@@ -130,8 +137,8 @@ Run these inside the folder shown.
 
 ## Deployment
 
-- **Web app:** import the repository into Vercel, set the root directory to `client`, and add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as environment variables.
-- **API server:** create a Blueprint in Render from this repository. It reads [`render.yaml`](render.yaml).
+- **Web app:** import the repository into Vercel, set the root directory to `client`, and add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `API_URL` (the address of the API server) as environment variables.
+- **API server:** create a Blueprint in Render from this repository. It reads [`render.yaml`](render.yaml) and asks for the secret values. Set `APP_ORIGIN` to the address of the web app.
 
 ## Security
 
@@ -141,6 +148,8 @@ Run these inside the folder shown.
 - No secrets are stored in this repository.
 
 ## Credits
+
+Designed and built by [PraneethDoesDesignz](https://github.com/PraneethDoesDesignz) in an AI-assisted workflow with [Claude](https://claude.com/claude-code) by Anthropic.
 
 - Icons: [Lucide](https://lucide.dev), ISC License
 - Fonts: Manrope, Inter and Figtree, SIL Open Font License

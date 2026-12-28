@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  height: 100%;
+}
+.page,
+.resume,
+form {
+  display: flex;
+  flex-direction: column;
+}
+.page {
+  max-width: none;
+  min-height: 100%;
+}
+.resume,
+form,
+label,
+.preview {
+  flex: 1;
+}
+.resume {
+  gap: var(--space-3);
+}
+form {
+  gap: var(--space-2);
+}
+label {
+  grid-template-rows: auto 1fr;
+}
+textarea {
+  min-height: 320px;
+  resize: none;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.empty {
+  align-items: center;
+  justify-content: center;
+}
+.empty .top {
+  flex-direction: column;
+  text-align: center;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  font: var(--type-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.file svg {
+  flex: none;
+  color: var(--action);
+}
+.file .muted {
+  display: block;
+}
+.preview {
+  display: grid;
+  grid-template: minmax(12rem, 1fr) / minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1);
+}
+.preview p {
+  contain: size; /* fills the space left on the screen instead of growing with the text */
+  align-self: stretch;
+  padding-bottom: 6rem; /* lets the last lines scroll clear of the fade */
+  overflow: auto;
+  scrollbar-width: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  mask: linear-gradient(#000 calc(100% - 6rem), transparent);
+  outline-offset: calc(-1 * var(--focus-width)); /* the mask hides anything outside the edge */
+  font-size: var(--size-reading);
+}
+.preview button {
+  width: var(--target);
+  margin-top: calc(-1 * var(--target-overhang)); /* lines the icon up with the first line of text */
+  padding: 0;
+  border-color: transparent;
+}
+.more {
+  flex: none;
+  width: var(--target);
+  padding: 0;
+}
+.menu {
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-inline;
+  inset: auto;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.menu:popover-open {
+  display: grid;
+}
+.menu button {
+  justify-content: start;
+  border-color: transparent;
+}
+@media (max-width: 480px) {
+  .resume:not(.empty) .actions {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .resume:not(.empty) .actions > button:not(.more) {
+    flex: auto;
+    padding: 0 var(--space-1);
+  }
+  .resume:not(.empty) .actions > button:not(.more) svg {
+    display: none;
+  }
+}
+.delete:not(:disabled) {
+  color: var(--error);
+}
+.success {
+  color: var(--success);
+}
+.success:empty {
+  display: none;
+}
+.retry {
+  align-self: start;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

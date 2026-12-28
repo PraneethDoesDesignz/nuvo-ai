@@ -1,0 +1,101 @@
+<section class="card overall" [class]="level().name">
+  <h2>Overall score</h2>
+  <div class="ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="track" cx="60" cy="60" r="52" />
+      @if (score().total) {
+        <circle
+          class="arc"
+          cx="60"
+          cy="60"
+          r="52"
+          pathLength="100"
+          [attr.stroke-dasharray]="score().total + ' 100'"
+        />
+      }
+    </svg>
+    <p class="total">
+      <strong>{{ score().total }}</strong> <span class="muted">out of 100</span>
+    </p>
+  </div>
+  <p class="level">{{ level().label }}</p>
+  @if (reachable() > score().total) {
+    <p>Your top suggestions could bring it to about {{ reachable() }}.</p>
+  }
+</section>
+
+<section class="card ranking">
+  <h2>Areas, strongest first</h2>
+  <ol class="areas">
+    @for (area of areas(); track area.name) {
+      <li [class]="area.level">
+        <span class="rank nuvo-figure" aria-hidden="true">{{ $index + 1 }}</span>
+        <span>{{ area.name }}</span>
+        <span class="nuvo-figure">{{ area.points }} of {{ area.max }}</span>
+        <span class="meter" aria-hidden="true"><span [style.width.%]="area.percent"></span></span>
+      </li>
+    }
+  </ol>
+</section>
+
+<div class="full"><ng-content /></div>
+
+@if (lines()) {
+  <ul class="tiles">
+    @for (check of score().checks; track check.name) {
+      <li class="card">
+        <span>{{ check.name }}</span>
+        <span
+          ><span class="nuvo-score">{{ check.count }}</span> of {{ check.of }} lines</span
+        >
+        <span class="meter" aria-hidden="true"
+          ><span [style.width.%]="(check.count / check.of) * 100"></span
+        ></span>
+      </li>
+    }
+  </ul>
+
+  <section class="card">
+    <h2>Results in your work</h2>
+    <p class="muted">How many of your {{ lines() }} work lines say what the work achieved.</p>
+    <div class="split" aria-hidden="true">
+      @for (result of results(); track result.key) {
+        @if (result.count) {
+          <span [class]="result.key" [style.flex-grow]="result.count"></span>
+        }
+      }
+    </div>
+    <ul class="key">
+      @for (result of results(); track result.key) {
+        <li>
+          <span class="swatch" [class]="result.key" aria-hidden="true"></span>
+          {{ result.name }}
+          <span class="nuvo-figure">{{ result.count }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="card" [class.full]="!lines()">
+  <h2>Skills</h2>
+  @for (group of skillGroups(); track group.name) {
+    <div class="skills">
+      <h3>
+        {{ group.name }} <span class="nuvo-figure muted">{{ group.skills.length }}</span>
+      </h3>
+      <ul>
+        @for (skill of group.skills; track skill.name) {
+          <li class="tag" [class.listed]="!group.shown">{{ skill.name }}</li>
+        }
+      </ul>
+    </div>
+  } @empty {
+    <p class="muted">No skills were found.</p>
+  }
+</section>
+
+<p class="muted full">
+  A general check, not a prediction. Each company's software works differently and compares resumes
+  with its own job post.
+</p>

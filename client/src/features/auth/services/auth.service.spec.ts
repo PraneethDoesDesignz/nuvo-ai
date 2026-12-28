@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { routes } from '../../../navigation/AppNavigator';
+import { ResumeService } from '../../resume';
 import { SUPABASE } from '../../../core/network/supabase';
 import { AuthService } from './auth.service';
 
@@ -22,7 +23,11 @@ function setup(currentLevel: string | null, nextLevel: string | null) {
     challengeAndVerify: ok({}),
   };
   TestBed.configureTestingModule({
-    providers: [provideRouter(routes), { provide: SUPABASE, useValue: { auth: { mfa } } }],
+    providers: [
+      provideRouter(routes),
+      { provide: SUPABASE, useValue: { auth: { mfa } } },
+      { provide: ResumeService, useValue: { current: async () => null } },
+    ],
   });
   return mfa;
 }
@@ -56,7 +61,7 @@ describe('Routes', () => {
   it.each([
     ['aal1', '/login', '[name=code]'],
     [null, '/login', '[name=password]'],
-    ['aal2', '/', 'app-today'],
+    ['aal2', '/', 'app-home'],
   ])('level %s opening the app lands on %s', async (level, url, content) => {
     setup(level, level && 'aal2');
     const harness = await RouterTestingHarness.create('/');

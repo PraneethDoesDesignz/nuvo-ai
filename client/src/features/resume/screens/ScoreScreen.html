@@ -1,0 +1,73 @@
+<div class="page">
+  <app-breadcrumbs [trail]="[{ label: 'Resume', link: '/resume' }, { label: 'Score' }]" />
+  @if (busy() !== 'analysing') {
+    <h1>Resume Score</h1>
+  }
+  <p class="error" role="alert">{{ error() }}</p>
+
+  @if (busy() === 'loading') {
+    <p class="loading muted" role="status">Loading your resume<app-loading-spinner /></p>
+  } @else if (resume() === undefined) {
+    <button type="button" (click)="load()">Try again</button>
+  } @else if (resume() === null) {
+    <p>Upload a resume first, then come back to score it.</p>
+    <a routerLink="/resume">Go to Resume</a>
+  } @else if (busy() === 'analysing') {
+    <app-analysing-resume [done]="analysed()" />
+  } @else if (!analysis()) {
+    <p class="measure">
+      This checks how clearly your resume reads to hiring software and recruiters. It isn't matched
+      to a job.
+    </p>
+    <p class="measure muted">
+      Your resume text goes to Groq, an AI service, to label each line and suggest better versions.
+      Your name, email, phone number and links are taken out first. Employers, schools and projects
+      stay in.
+    </p>
+    <button type="button" (click)="analyse()">Analyse Resume</button>
+  } @else if (!analysis()!.confirmed) {
+    <p class="measure">
+      This is what was found in your resume. Check it before the score is worked out.
+    </p>
+    <div class="list">
+      @for (group of facts(); track group.name) {
+        <section>
+          <h2>{{ group.name }}</h2>
+          @if (group.items.length) {
+            <ul>
+              @for (item of group.items; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nothing found</p>
+          }
+        </section>
+      }
+    </div>
+    <div class="actions">
+      <button type="button" [disabled]="busy()" (click)="confirm()">
+        {{ busy() === 'saving' ? 'Saving…' : 'Looks Right, Show Score' }}
+        @if (busy() === 'saving') {
+          <app-loading-spinner />
+        }
+      </button>
+      <button class="secondary" type="button" [disabled]="busy()" (click)="analyse()">
+        Analyse Again
+      </button>
+      <a routerLink="/resume">Edit your resume</a>
+    </div>
+    <p class="muted">Something wrong or missing? Edit your resume text, then analyse it again.</p>
+  } @else {
+    <app-score-dashboard [score]="score()!">
+      <app-nuvo-advice
+        [score]="score()!"
+        [text]="resume()!.parsed_text"
+        [advice]="analysis()!.rewrite"
+        [writing]="writing()"
+        [error]="adviceError()"
+        (ask)="advise()"
+      />
+    </app-score-dashboard>
+  }
+</div>

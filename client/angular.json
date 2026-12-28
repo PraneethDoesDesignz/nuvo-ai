@@ -23,10 +23,25 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
               }
             ],
             "styles": [
               "src/styles/global.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "mammoth",
+              "@xmldom/xmldom",
+              "base64-js",
+              "dingbat-to-unicode",
+              "jszip",
+              "lop",
+              "underscore",
+              "xmlbuilder"
             ]
           },
           "configurations": {
@@ -34,7 +49,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "520kB",
                   "maximumError": "1MB"
                 },
                 {

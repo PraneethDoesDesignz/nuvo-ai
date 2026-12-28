@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-/** Decorative: always pair it with text such as "Saving…". Set `font-size` to resize it. */
+/** Decorative: always place it to the right of text such as "Saving…". Set `font-size` to resize it. */
 @Component({
   selector: 'app-loading-spinner',
   template: '',

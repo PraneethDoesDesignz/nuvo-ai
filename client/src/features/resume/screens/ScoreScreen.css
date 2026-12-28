@@ -1,0 +1,28 @@
+.page {
+  max-width: none;
+  justify-items: start;
+}
+.list {
+  width: 100%;
+}
+.measure {
+  max-width: var(--measure);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.actions a {
+  padding: 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}
