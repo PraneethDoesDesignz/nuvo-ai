@@ -63,6 +63,7 @@ label {
   font: var(--type-label);
 }
 input,
+select,
 textarea {
   caret-color: var(--action);
   width: 100%;
@@ -205,4 +206,27 @@ a:hover {
   border-color: var(--action);
   background: var(--primary-tint);
   color: var(--on-tint);
+}
+/* Text a person formatted themselves, such as a note. */
+.rich h3 {
+  margin: 0;
+  font: var(--type-h2);
+}
+.rich h4 {
+  margin: 0;
+  font: var(--type-control);
+  font-weight: var(--weight-semibold);
+}
+.rich :is(b, strong) {
+  font-weight: var(--weight-bold);
+}
+.rich :is(ul, ol) {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+.rich ul {
+  list-style: disc;
+}
+.rich > * + * {
+  margin-top: var(--space-1);
 }

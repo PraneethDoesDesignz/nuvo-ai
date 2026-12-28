@@ -1,0 +1,99 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+h3 {
+  margin: 0;
+  font: var(--type-h2);
+}
+/* Positioned, so the screen-reader text inside scrolls with it. */
+.thread {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  max-height: 480px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.previous {
+  justify-self: center;
+}
+ol,
+ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ol > li {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  max-width: var(--measure);
+}
+ol > li > div {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 40px;
+}
+.you {
+  justify-self: end;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--primary-tint);
+  color: var(--on-tint);
+}
+/* Pasted suggestions can be very long. */
+.you p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  white-space: pre-line;
+}
+ul {
+  gap: var(--space-1);
+}
+ul li {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--fit);
+}
+.done {
+  font-weight: var(--weight-semibold);
+}
+img {
+  flex: none;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+form {
+  display: grid;
+  gap: var(--space-2);
+}
+textarea {
+  resize: vertical;
+}
+.error:empty {
+  display: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

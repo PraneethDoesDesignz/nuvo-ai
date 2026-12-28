@@ -1,13 +1,17 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { ResumeScore } from '../utils/scoreResume';
 
 @Component({
   selector: 'app-score-dashboard',
+  imports: [NgTemplateOutlet],
   templateUrl: './ScoreDashboard.html',
   styleUrl: './ScoreDashboard.css',
 })
 export class ScoreDashboard {
   readonly score = input.required<ResumeScore>();
+  /** Says which version of the resume this is, when there are two. */
+  readonly note = input('');
 
   protected readonly level = computed(() => levelOf(this.score().total));
   protected readonly areas = computed(() =>
@@ -32,15 +36,17 @@ export class ScoreDashboard {
       { name: 'Only listed', shown: false, skills: skills.filter((s) => !s.shown) },
     ].filter((group) => group.skills.length);
   });
-  protected readonly reachable = computed(() => {
-    const { total, gaps } = this.score();
-    const gain = gaps.slice(0, 3).reduce((sum, gap) => sum + gap.points, 0);
-    return Math.min(100, Math.round(total + gain));
+  protected readonly reach = computed(() => {
+    const { wording, fact } = this.score().reach;
+    return [
+      { name: 'From better wording', points: wording },
+      { name: 'From facts you add', points: fact },
+    ].filter((part) => part.points);
   });
 }
 
 function levelOf(percent: number) {
-  if (percent >= 75) return { name: 'high', label: 'Strong' };
-  if (percent >= 50) return { name: 'mid', label: 'Getting there' };
+  if (percent >= 85) return { name: 'high', label: 'Strong' };
+  if (percent >= 65) return { name: 'mid', label: 'Getting there' };
   return { name: 'low', label: 'Needs work' };
 }

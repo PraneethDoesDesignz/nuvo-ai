@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Breadcrumbs, SampleNotice } from '../../../components';
+import { NotesBoard } from '../components/NotesBoard';
 
 const PLAN = {
   job: 'Front-end Developer, Fieldwork Studio',
@@ -42,11 +43,12 @@ const STORIES = [
 
 @Component({
   selector: 'app-prep',
-  imports: [Breadcrumbs, SampleNotice],
+  imports: [Breadcrumbs, NotesBoard, SampleNotice],
   template: `
     <div class="page wide">
       <app-breadcrumbs [trail]="[{ label: 'Prep' }]" />
       <h1>Prep</h1>
+      <app-notes-board />
       <app-sample-notice />
 
       <div class="list">

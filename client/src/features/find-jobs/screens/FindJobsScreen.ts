@@ -1,157 +1,92 @@
-import { Component, computed, signal } from '@angular/core';
-import { Breadcrumbs, SampleNotice } from '../../../components';
-
-interface SampleJob {
-  role: string;
-  company: string;
-  place: string;
-  remote: boolean;
-  salary: string;
-  eligibility: string;
-  found: string;
-  /** Missing when the listing does not say enough to give a score. */
-  score?: number;
-  reason: string;
-}
-
-const JOBS: SampleJob[] = [
-  {
-    role: 'Junior Front-end Developer',
-    company: 'Northlight Labs',
-    place: 'Remote, India',
-    remote: true,
-    salary: '₹6–8 lakh a year',
-    eligibility: 'Open to India',
-    found: 'FreeHire, 2 hours ago',
-    score: 88,
-    reason: 'All required skills match.',
-  },
-  {
-    role: 'Product Designer',
-    company: 'Copper Lane',
-    place: 'Bengaluru, hybrid',
-    remote: false,
-    salary: 'Salary not listed',
-    eligibility: 'Open to India',
-    found: 'FreeHire, yesterday',
-    score: 76,
-    reason: 'Strong Figma and research evidence.',
-  },
-  {
-    role: 'UI Engineer',
-    company: 'Harbour and Pine',
-    place: 'Remote',
-    remote: true,
-    salary: '$30,000–40,000 a year',
-    eligibility: "Says remote but doesn't name countries",
-    found: 'FreeHire, yesterday',
-    score: 62,
-    reason: 'One required skill is missing: React Native.',
-  },
-  {
-    role: 'Web Designer',
-    company: 'Tidewater Studio',
-    place: 'Hyderabad, on site',
-    remote: false,
-    salary: 'Salary not listed',
-    eligibility: 'Open to India',
-    found: 'FreeHire, 3 days ago',
-    reason: "The listing doesn't say which skills are required.",
-  },
-];
-
-const FILTERS = {
-  All: () => true,
-  'Strong fit': (job: SampleJob) => (job.score ?? 0) >= 75,
-  Remote: (job: SampleJob) => job.remote,
-};
+import { DatePipe } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Breadcrumbs, LoadingSpinner } from '../../../components';
+import { PipelineService } from '../../pipeline';
+import { CITIES, FindJobsService, Job, Role, searchError } from '../services/findJobs.service';
 
 @Component({
   selector: 'app-find-jobs',
-  imports: [Breadcrumbs, SampleNotice],
-  template: `
-    <div class="page wide">
-      <app-breadcrumbs [trail]="[{ label: 'Find Jobs' }]" />
-      <h1>Find Jobs</h1>
-      <app-sample-notice />
-      <div class="choices" role="group" aria-label="Filter jobs">
-        @for (name of filters; track name) {
-          <button
-            class="secondary"
-            type="button"
-            [attr.aria-pressed]="filter() === name"
-            (click)="filter.set(name)"
-          >
-            {{ name }}
-          </button>
-        }
-      </div>
-      <ul class="list">
-        @for (job of jobs(); track job.role) {
-          <li>
-            <div class="job">
-              <h2>{{ job.role }}</h2>
-              <p>{{ job.company }}</p>
-              <p class="muted">{{ job.place }}</p>
-              <p class="muted">{{ job.salary }}</p>
-              <p class="muted">{{ job.eligibility }}</p>
-              <p class="muted">Found on {{ job.found }}</p>
-            </div>
-            <div class="fit">
-              @if (job.score; as score) {
-                <p>
-                  <span class="nuvo-score">{{ score }}</span> out of 100
-                </p>
-                <p class="label" [class.strong]="score >= 75" [class.partial]="score < 75">
-                  {{ score >= 75 ? 'Strong fit' : 'Partial fit' }}
-                </p>
-              } @else {
-                <p class="label muted">Not enough information</p>
-              }
-              <p class="muted">{{ job.reason }}</p>
-            </div>
-          </li>
-        }
-      </ul>
-    </div>
-  `,
-  styles: `
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    li {
-      display: grid;
-      gap: var(--space-2);
-      padding: var(--space-3);
-    }
-    li + li {
-      border-top: 1px solid var(--border);
-    }
-    .job,
-    .fit {
-      display: grid;
-      align-content: start;
-    }
-    .label {
-      font-weight: var(--weight-medium);
-    }
-    .strong {
-      color: var(--score-high);
-    }
-    .partial {
-      color: var(--score-mid);
-    }
-    @media (min-width: 640px) {
-      li {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      }
-    }
-  `,
+  imports: [Breadcrumbs, DatePipe, LoadingSpinner, RouterLink],
+  templateUrl: './FindJobsScreen.html',
+  styleUrl: './findJobs.css',
 })
-export class FindJobsScreen {
-  protected readonly filters = Object.keys(FILTERS) as (keyof typeof FILTERS)[];
-  protected readonly filter = signal<keyof typeof FILTERS>('All');
-  protected readonly jobs = computed(() => JOBS.filter(FILTERS[this.filter()]));
+export class FindJobsScreen implements OnInit {
+  private readonly service = inject(FindJobsService);
+  private readonly pipeline = inject(PipelineService);
+  private search = 0;
+
+  protected readonly cities = CITIES;
+  protected readonly role = signal<Role>('development');
+  protected readonly place = signal('india');
+  protected readonly jobs = signal<Job[]>([]);
+  /** Every match at the source, before senior roles and repeats are dropped. */
+  protected readonly total = signal(0);
+  protected readonly next = signal<number | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly saved = signal(new Set<string>());
+  protected readonly saving = signal<string | null>(null);
+  protected readonly saveError = signal('');
+
+  ngOnInit() {
+    // Without the pipeline the search is still useful.
+    this.pipeline.all().then(
+      (jobs) =>
+        this.saved.update(
+          (ids) => new Set([...ids, ...jobs.flatMap((job) => job.source_id ?? [])]),
+        ),
+      () => {},
+    );
+    return this.load();
+  }
+
+  protected async save(job: Job) {
+    this.saving.set(job.id);
+    this.saveError.set('');
+    try {
+      await this.pipeline.add({
+        source_id: job.id,
+        title: job.title,
+        company: job.company,
+        place: job.place,
+        salary: job.salary,
+        link: job.link,
+      });
+      this.saved.update((ids) => new Set(ids).add(job.id));
+    } catch {
+      this.saveError.set(job.id);
+    } finally {
+      this.saving.set(null);
+    }
+  }
+
+  protected choose(role: Role, place: string) {
+    this.role.set(role);
+    this.place.set(place);
+    return this.load();
+  }
+
+  protected async load(offset = 0) {
+    const search = ++this.search;
+    if (!offset) {
+      this.jobs.set([]);
+      this.next.set(null);
+    }
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const { jobs, total, next } = await this.service.jobs(this.role(), this.place(), offset);
+      // A slower, older search must not replace the one on screen.
+      if (search !== this.search) return;
+      const shown = new Set(this.jobs().map((job) => job.id));
+      this.jobs.update((all) => [...all, ...jobs.filter((job) => !shown.has(job.id))]);
+      this.total.set(total);
+      this.next.set(next);
+    } catch (e) {
+      if (search === this.search) this.error.set(searchError(e));
+    } finally {
+      if (search === this.search) this.busy.set(false);
+    }
+  }
 }

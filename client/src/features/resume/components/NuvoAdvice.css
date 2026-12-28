@@ -151,6 +151,31 @@ ul,
 .actions {
   gap: var(--space-1) var(--space-2);
 }
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.scores > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.scores strong {
+  font: var(--type-score);
+}
+.moved {
+  display: grid;
+}
+.moved li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.moved .nuvo-figure {
+  flex: none;
+}
 .lead {
   padding-top: var(--space-2);
   font: var(--type-h2);

@@ -19,6 +19,8 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       # The address of the web app, without a slash at the end.
       - key: APP_ORIGIN
         sync: false

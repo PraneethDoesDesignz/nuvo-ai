@@ -20,9 +20,10 @@
       to a job.
     </p>
     <p class="measure muted">
-      Your resume text goes to Groq, an AI service, to label each line and suggest better versions.
-      Your name, email, phone number and links are taken out first. Employers, schools and projects
-      stay in.
+      Your resume text goes to Groq, an AI service, to label each line. If you ask for a rewrite or
+      use the chat, it also goes to Google Gemini. Google may use it to improve its products, and
+      people there may read it. Your name, email, phone number and links are taken out first.
+      Employers, schools and projects stay in.
     </p>
     <button type="button" (click)="analyse()">Analyse Resume</button>
   } @else if (!analysis()!.confirmed) {
@@ -59,14 +60,32 @@
     </div>
     <p class="muted">Something wrong or missing? Edit your resume text, then analyse it again.</p>
   } @else {
-    <app-score-dashboard [score]="score()!">
+    @if (outdated()) {
+      <p class="measure">
+        Scoring is stricter now, and this score used the older rules. Analyse your resume again for
+        a new one. That clears the rewrite and chat below, so copy anything you want to keep first.
+      </p>
+      <div class="actions">
+        <button type="button" [disabled]="writing() || sending() || scoring()" (click)="analyse()">
+          Analyse Again
+        </button>
+      </div>
+    }
+    <app-score-dashboard [score]="after() ?? score()!" [note]="scoreNote()">
       <app-nuvo-advice
         [score]="score()!"
+        [after]="after()"
+        [scoring]="scoring()"
+        [scoringError]="scoringError()"
         [text]="resume()!.parsed_text"
         [advice]="analysis()!.rewrite"
         [writing]="writing()"
         [error]="adviceError()"
+        [sending]="sending()"
+        [chatError]="chatError()"
         (ask)="advise()"
+        (rescore)="scoreRewrite()"
+        (send)="revise($event)"
       />
     </app-score-dashboard>
   }

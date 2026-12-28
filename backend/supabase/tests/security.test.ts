@@ -103,34 +103,44 @@ test('the collector writes source runs and cannot touch a resume', async () => {
   await assert.rejects(as('collector', 'delete from resume'), denied);
 });
 
-const save = `select save_resume('${ME}/new.pdf', 'new.pdf', 'text')`;
-
-test('saving a resume replaces the current one and keeps the old version', async () => {
+test('older resume rows fold into the current one', async () => {
+  const file = '../migrations/20261228130000_one_resume_row.sql';
   await db.exec('begin');
   try {
-    await db.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(me)]);
-    await db.exec('set local role authenticated');
-    await db.exec(save);
-    const { rows } = await db.query<{
-      file_name: string | null;
-      is_current: boolean;
-      linked: boolean;
-    }>(
-      `select file_name, is_current, previous_version_id is not null as linked
-       from resume order by is_current`,
+    await db.exec(`
+      update resume set parsed_text = 'now', content = '{"labels": "n"}' where user_id = '${ME}';
+      insert into resume (user_id, is_current, parsed_text, content, created_at) values
+        ('${ME}', false, 'b', '{"labels": 2, "confirmed": true, "rewrite": {"edits": [1]}}', '2026-01-02'),
+        ('${ME}', false, 'a', '{"labels": 1, "confirmed": true}', '2026-01-01'),
+        ('${ME}', false, 'never checked', null, '2026-01-03');`);
+    await db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
+    const { rows } = await db.query(
+      `select parsed_text, content from resume where user_id = '${ME}'`,
     );
     assert.deepEqual(rows, [
-      { file_name: null, is_current: false, linked: false },
-      { file_name: 'new.pdf', is_current: true, linked: true },
+      {
+        parsed_text: 'now',
+        content: {
+          labels: 'n',
+          earlier: [
+            { text: 'a', labels: 1, edits: [] },
+            { text: 'b', labels: 2, edits: [1] },
+          ],
+        },
+      },
     ]);
+    const others = await db.query(`select 1 from resume where user_id = '${OTHER}'`);
+    assert.equal(others.rows.length, 1);
   } finally {
     await db.exec('rollback');
   }
 });
 
-test('saving a resume needs MFA and an account', async () => {
-  await assert.rejects(as('authenticated', save, { sub: ME, aal: 'aal1' }), /row-level security/);
-  await assert.rejects(as('anon', save), denied);
+test('there is only one current resume, and saving one needs MFA', async () => {
+  const add = "insert into resume (file_name) values ('new.pdf')";
+  await assert.rejects(as('authenticated', add, me), /duplicate key/);
+  await assert.rejects(as('authenticated', add, { sub: ME, aal: 'aal1' }), /row-level security/);
+  await assert.rejects(as('anon', add), denied);
 });
 
 test('resume files are private to their owner after MFA', async () => {
@@ -146,4 +156,54 @@ test('resume files are private to their owner after MFA', async () => {
   assert.equal(await as('authenticated', 'select * from storage.objects', aal1), 0);
   await assert.rejects(as('authenticated', add(ME), aal1), /row-level security/);
   assert.equal(await as('anon', 'select * from storage.objects'), 0);
+});
+
+test('contacts are private to their owner after MFA', async () => {
+  await db.exec(`insert into contact (user_id, name) values ('${ME}', 'a'), ('${OTHER}', 'b')`);
+  assert.equal(await as('authenticated', 'select * from contact', me), 1);
+  assert.equal(await as('authenticated', `update contact set status = 'Replied'`, me), 1);
+  await assert.rejects(as('authenticated', `update contact set status = 'x'`, me), /check/);
+  await assert.rejects(
+    as('authenticated', `insert into contact (user_id) values ('${OTHER}')`, me),
+    /row-level security/,
+  );
+  assert.equal(await as('authenticated', 'select * from contact', { sub: ME, aal: 'aal1' }), 0);
+  await assert.rejects(as('anon', 'select * from contact'), denied);
+  await assert.rejects(as('collector', 'select * from contact'), denied);
+  await assert.rejects(
+    as('authenticated', `insert into contact (source_id) values ('s'), ('s')`, me),
+    /duplicate key/,
+  );
+});
+
+test('notes are private to their owner after MFA', async () => {
+  await db.exec(`insert into note (user_id, title) values ('${ME}', 'a'), ('${OTHER}', 'b')`);
+  assert.equal(await as('authenticated', 'select * from note', me), 1);
+  assert.equal(await as('authenticated', 'update note set pinned = true', me), 1);
+  assert.equal(await as('authenticated', 'delete from note', me), 1);
+  await assert.rejects(
+    as('authenticated', `insert into note (user_id) values ('${OTHER}')`, me),
+    /row-level security/,
+  );
+  assert.equal(await as('authenticated', 'select * from note', { sub: ME, aal: 'aal1' }), 0);
+  await assert.rejects(as('anon', 'select * from note'), denied);
+  await assert.rejects(as('collector', 'select * from note'), denied);
+});
+
+test('saved jobs are private to their owner after MFA', async () => {
+  await db.exec(`insert into job (user_id, title) values ('${ME}', 'a'), ('${OTHER}', 'b')`);
+  assert.equal(await as('authenticated', 'select * from job', me), 1);
+  assert.equal(await as('authenticated', `update job set stage = 'Applied'`, me), 1);
+  await assert.rejects(as('authenticated', `update job set stage = 'x'`, me), /check/);
+  await assert.rejects(
+    as('authenticated', `insert into job (user_id) values ('${OTHER}')`, me),
+    /row-level security/,
+  );
+  assert.equal(await as('authenticated', 'select * from job', { sub: ME, aal: 'aal1' }), 0);
+  await assert.rejects(as('anon', 'select * from job'), denied);
+  await assert.rejects(as('collector', 'select * from job'), denied);
+  await assert.rejects(
+    as('authenticated', `insert into job (source_id) values ('s'), ('s')`, me),
+    /duplicate key/,
+  );
 });

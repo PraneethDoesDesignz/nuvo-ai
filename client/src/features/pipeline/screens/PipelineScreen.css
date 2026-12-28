@@ -1,0 +1,74 @@
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.retry {
+  justify-self: start;
+}
+.stages {
+  display: grid;
+  gap: var(--space-3);
+}
+section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.closed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-2);
+}
+article {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+article:hover {
+  border-color: var(--border-strong);
+}
+h3 {
+  margin: 0;
+}
+.open {
+  justify-content: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.open:hover {
+  background: none;
+}
+/* The whole card opens the job. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  content: '';
+}
+.open:active:not(:disabled) {
+  transform: none;
+}
+article select {
+  position: relative;
+  margin-top: var(--space-1);
+  border-color: transparent;
+  background: var(--primary-tint);
+  color: var(--on-tint);
+}
+@media (min-width: 1200px) {
+  .stages {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}

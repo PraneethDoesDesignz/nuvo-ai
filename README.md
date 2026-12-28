@@ -13,12 +13,13 @@ This README describes the complete product. Features are added in stages, so som
 
 - **Today:** shows what needs attention, such as new matches, upcoming interviews and follow-ups.
 - **Resume:** scores a resume and points to the exact lines that could be stronger.
-- **Inbox:** collects jobs in one place and removes duplicates.
+- **Find Jobs:** searches recent developer and design jobs by location, and lists startup founders who are hiring, with contact details they or their company published.
+- **Tracker:** logs who you have contacted, with a status and notes for each person.
 - **Match:** scores each job against the resume and gives the reasons.
 - **Tailor:** suggests one resume change at a time, each to accept or reject.
 - **Letters:** drafts cover letters and application emails to review, edit and send.
 - **Pipeline:** tracks every application from saved to offer.
-- **Prep:** builds interview plans and keeps a bank of real stories to draw on.
+- **Prep:** builds interview plans, keeps a bank of real stories to draw on, and holds your own notes as cards.
 
 ## How it works
 
@@ -91,6 +92,7 @@ Copy `.env.example` to `.env` in the main folder and fill it in.
 | `SUPABASE_PUBLISHABLE_KEY` | **Project Settings → API Keys** | No |
 | `SUPABASE_DB_URL` | **Connect → Direct → Session pooler** | **Yes** |
 | `GROQ_API_KEY` | A free key from [console.groq.com](https://console.groq.com). Turn on zero data retention in its data controls first. | **Yes** |
+| `GEMINI_API_KEY` | Optional. A free key from [aistudio.google.com](https://aistudio.google.com/apikey), used to rewrite the resume and for the chat. On the free plan, Google may use what you send to improve its products. Without this key, Groq does both. | **Yes** |
 
 Git ignores `.env`. Only the first two values are copied into the web app.
 

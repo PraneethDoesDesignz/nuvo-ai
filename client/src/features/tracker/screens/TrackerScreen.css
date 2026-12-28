@@ -1,0 +1,118 @@
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.retry {
+  justify-self: start;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+th {
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font: var(--type-label);
+  text-align: left;
+}
+td {
+  padding: var(--space-1) var(--space-2);
+  vertical-align: middle;
+}
+tr {
+  border-top: 1px solid var(--border);
+}
+thead tr {
+  border-top: 0;
+}
+.who {
+  display: grid;
+}
+.open {
+  justify-content: start;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.open:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+.plain {
+  width: 100%;
+  color: var(--text-muted);
+  font: var(--type-body);
+}
+.plain span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status {
+  width: auto;
+  max-width: 100%;
+  border-color: transparent;
+  background: var(--primary-tint);
+  color: var(--on-tint);
+}
+.status[data-status='Replied'],
+.status[data-status='In Conversation'] {
+  background: color-mix(in srgb, var(--fit) 16%, var(--surface));
+  color: var(--fit);
+}
+.status[data-status='No Response'],
+.status[data-status='Closed'] {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.reach a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+.when {
+  display: none;
+}
+@media (max-width: 899px) {
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  tr {
+    padding: var(--space-2) 0;
+  }
+  tbody tr:first-child {
+    border-top: 0;
+  }
+  td {
+    padding: 0 var(--space-2);
+  }
+  .when {
+    display: inline;
+  }
+  .date {
+    padding-top: var(--space-1);
+  }
+}
+/* Lets a long note shorten instead of widening the page. */
+.list,
+.plain span {
+  min-width: 0;
+}

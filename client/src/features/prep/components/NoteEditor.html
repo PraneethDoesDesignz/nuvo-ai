@@ -1,0 +1,42 @@
+<dialog #dialog aria-label="Edit note" (close)="finish()">
+  <label>
+    Title
+    <input #title [value]="note().title" (input)="later()" />
+  </label>
+  <div>
+    <span id="note-label">Note</span>
+    <div class="box">
+      <div class="tools" role="toolbar" aria-label="Text style">
+        @for (tool of tools; track tool.name) {
+          <button
+            type="button"
+            [attr.aria-label]="tool.name"
+            [title]="tool.name"
+            [attr.aria-pressed]="active().includes(tool.name)"
+            (mousedown)="$event.preventDefault()"
+            (click)="use(tool)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tool.icon" /></svg>
+          </button>
+        }
+      </div>
+      <div
+        #body
+        class="rich"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        aria-labelledby="note-label"
+        (input)="later()"
+        (keyup)="look()"
+        (mouseup)="look()"
+        (focus)="look()"
+        (paste)="paste($event)"
+      ></div>
+    </div>
+  </div>
+  <div class="end">
+    <p class="muted" role="status">{{ state() }}</p>
+    <button type="button" (click)="dialog.close()">Done</button>
+  </div>
+</dialog>

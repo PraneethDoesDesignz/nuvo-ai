@@ -21,6 +21,7 @@
   width: 100%;
 }
 main {
+  position: relative;
   grid-area: main;
   overflow: auto;
 }

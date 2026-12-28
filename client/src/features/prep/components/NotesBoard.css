@@ -1,0 +1,120 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.retry {
+  justify-self: start;
+}
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  cursor: grab;
+  user-select: none;
+}
+li:hover {
+  border-color: var(--border-strong);
+}
+li.dragging {
+  z-index: 1;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+  cursor: grabbing;
+}
+h3 {
+  margin: 0;
+}
+.open {
+  justify-content: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: var(--type-control);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: inherit;
+}
+.open:hover {
+  background: none;
+}
+/* The whole card opens the note. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+.open:active:not(:disabled) {
+  transform: none;
+}
+.body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  color: var(--text-muted);
+}
+.tools {
+  position: relative;
+  display: flex;
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+}
+.tools button {
+  width: var(--target);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted);
+}
+.tools button:hover {
+  background: var(--primary-tint);
+  color: var(--on-tint);
+}
+.tools .handle {
+  margin-right: auto;
+  cursor: inherit;
+  touch-action: none;
+}
+.tools .pin[aria-pressed='true'] {
+  color: var(--action);
+}
+.pin[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

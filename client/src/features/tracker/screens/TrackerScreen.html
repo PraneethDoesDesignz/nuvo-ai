@@ -1,0 +1,130 @@
+<div class="page wide">
+  <app-breadcrumbs [trail]="[{ label: 'Tracker' }]" />
+  <div class="title">
+    <h1>Tracker</h1>
+    @if (contacts()) {
+      <button type="button" [disabled]="busy()" (click)="add()">New Contact</button>
+    }
+  </div>
+  <p class="error" role="alert">{{ deleting() ? '' : error() }}</p>
+
+  @if (contacts()?.length) {
+    <div class="choices" role="group" aria-label="Filter by status">
+      <button
+        class="secondary"
+        type="button"
+        [attr.aria-pressed]="filter() === 'All'"
+        (click)="filter.set('All')"
+      >
+        All {{ contacts()!.length }}
+      </button>
+      @for (status of statuses; track status) {
+        @if (count(status) || filter() === status) {
+          <button
+            class="secondary"
+            type="button"
+            [attr.aria-pressed]="filter() === status"
+            (click)="filter.set(status)"
+          >
+            {{ status }} {{ count(status) }}
+          </button>
+        }
+      }
+    </div>
+    <div class="list">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Status</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Last contacted</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (contact of shown(); track contact.id) {
+            <tr>
+              <td class="who">
+                <button type="button" class="open" aria-haspopup="dialog" (click)="show(contact)">
+                  {{ contact.name || contact.company || 'No name yet' }}
+                </button>
+                @if (contact.name && contact.company) {
+                  <span class="muted">{{ contact.company }}</span>
+                }
+              </td>
+              <td>
+                <select
+                  #status
+                  class="status"
+                  [attr.data-status]="contact.status"
+                  [attr.aria-label]="'Status of ' + (contact.name || contact.company || 'contact')"
+                  (change)="change(contact, { status: $any(status.value) })"
+                >
+                  @for (option of statuses; track option) {
+                    <option [selected]="option === contact.status">{{ option }}</option>
+                  }
+                </select>
+              </td>
+              <td class="reach">
+                @if (contact.email) {
+                  <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
+                }
+                @if (contact.phone) {
+                  <a [href]="'tel:' + contact.phone">{{ contact.phone }}</a>
+                }
+              </td>
+              <td class="date">
+                @if (contact.contacted_on) {
+                  <span class="when">Last contacted </span
+                  >{{ contact.contacted_on | date: 'd MMM y' }}
+                } @else {
+                  <span class="muted">Not yet</span>
+                }
+              </td>
+              <td class="note">
+                <button type="button" class="open plain" (click)="show(contact)">
+                  <span>{{ contact.notes || 'Add a note' }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (contacts()) {
+    <p>
+      Keep a log of the people you contact, where each one stands, and your notes. Add someone
+      yourself, or save a founder from
+      <a routerLink="/find-jobs/founders">Startup Founders</a>.
+    </p>
+  } @else if (busy()) {
+    <p class="loading muted" role="status">Loading your tracker<app-loading-spinner /></p>
+  } @else {
+    <button class="retry" type="button" (click)="load()">Try Again</button>
+  }
+
+  @if (open(); as contact) {
+    <app-contact-panel
+      [contact]="contact"
+      [state]="state()"
+      (changed)="change(contact, $event)"
+      (deleted)="askToDelete(contact)"
+      (closed)="openId.set(null)"
+    />
+  }
+  @if (deleting(); as contact) {
+    <app-confirm-dialog
+      heading="Delete this contact?"
+      confirmLabel="Delete Contact"
+      busyLabel="Deleting…"
+      [busy]="busy()"
+      [error]="error()"
+      (confirmed)="remove()"
+      (closed)="deleting.set(null)"
+    >
+      This permanently deletes {{ contact.name || contact.company || 'this contact' }} and your
+      notes. It can't be undone.
+    </app-confirm-dialog>
+  }
+</div>

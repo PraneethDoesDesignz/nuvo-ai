@@ -5,6 +5,13 @@ const LINKS =
   /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.-]+|\b(?:linkedin|github|gitlab|behance|dribbble|medium)\.com\S*/gi;
 const NUMBERS = /\+?\d[\d\s().-]{8,}\d/g;
 
+/** Takes out links, email addresses and phone numbers. */
+export const hideLinks = (text: string) =>
+  text.replace(LINKS, '[link]').replace(NUMBERS, (match) => {
+    const digits = match.replace(/\D/g, '').length;
+    return digits >= 10 && digits <= 13 ? '[phone]' : match;
+  });
+
 /** Keeps the number of lines, so line numbers still match the original text. */
 export function removeContactDetails(text: string) {
   const lines = text.split('\n');
@@ -17,11 +24,7 @@ export function removeContactDetails(text: string) {
   return lines
     .map((line, i) => (i < header ? '' : line))
     .map((line) => {
-      let safe = line.replace(LINKS, '[link]');
-      safe = safe.replace(NUMBERS, (match) => {
-        const digits = match.replace(/\D/g, '').length;
-        return digits >= 10 && digits <= 13 ? '[phone]' : match;
-      });
+      let safe = hideLinks(line);
       if (/^[^\d@,|]{3,40}$/.test(name) && name.split(/\s+/).length <= 5 && !headingOf(name))
         safe = safe.replace(
           new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),

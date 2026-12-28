@@ -1,0 +1,97 @@
+<div class="page wide">
+  <app-breadcrumbs
+    [trail]="[{ label: 'Find Jobs', link: '/find-jobs' }, { label: 'Startup Founders' }]"
+  />
+  <h1>Startup Founders</h1>
+  <p>
+    Startups that are hiring now, with the founders most likely to answer first. Every email and
+    phone number was published by the founder or their company.
+  </p>
+
+  @if (founders()) {
+    <div class="filters">
+      <label>
+        Location
+        <select #where (change)="place.set(where.value)">
+          <option value="all">Anywhere</option>
+          <option value="india">India</option>
+          <option value="remote">Remote</option>
+          @if (cities().length) {
+            <optgroup label="Cities">
+              @for (city of cities(); track city) {
+                <option>{{ city }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <div class="choices">
+        <button
+          class="secondary"
+          type="button"
+          [attr.aria-pressed]="withPhone()"
+          (click)="withPhone.set(!withPhone())"
+        >
+          Has Phone Number
+        </button>
+      </div>
+    </div>
+  }
+  <p class="error" role="alert">{{ error() }}</p>
+
+  @if (busy()) {
+    <p class="loading muted" role="status">
+      Reading startup websites. The first search each day takes about 10 seconds<app-loading-spinner />
+    </p>
+  } @else if (!founders()) {
+    <button class="start" type="button" (click)="load()">Try Again</button>
+  } @else if (shown()!.length) {
+    <ul class="list">
+      @for (founder of shown(); track founder.id) {
+        <li>
+          <div class="main">
+            <h2>{{ founder.person || founder.company }}</h2>
+            @if (founder.person) {
+              <p>{{ founder.company }}</p>
+            }
+            <p class="muted">{{ founder.place }}</p>
+            <p>{{ founder.about }}</p>
+            <ul class="tags" aria-label="Why they may answer">
+              @for (reason of founder.reasons; track reason) {
+                <li class="tag">{{ reason }}</li>
+              }
+            </ul>
+          </div>
+          <div class="side">
+            <p class="muted">
+              {{ founder.contactOf === 'founder' ? "Founder's contact" : 'Company contact' }}
+            </p>
+            @if (founder.email) {
+              <a [href]="'mailto:' + founder.email">{{ founder.email }}</a>
+            }
+            @if (founder.phone) {
+              <a [href]="'tel:' + founder.phone">{{ founder.phone }}</a>
+            }
+            <a [href]="founder.source" target="_blank" rel="noopener noreferrer"
+              >View Source<span class="hidden"> for {{ founder.company }}</span></a
+            >
+            @if (saved().has(founder.id)) {
+              <a routerLink="/tracker">In Your Tracker</a>
+            } @else {
+              <button
+                class="secondary"
+                type="button"
+                [disabled]="saving() === founder.id"
+                (click)="save(founder)"
+              >
+                Add to Tracker<span class="hidden">: {{ founder.company }}</span>
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>No founders match these filters. Try another location.</p>
+  }
+</div>

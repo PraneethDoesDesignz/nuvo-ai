@@ -1,0 +1,118 @@
+<div class="page wide">
+  <app-breadcrumbs [trail]="[{ label: 'Find Jobs' }]" />
+  <h1>Find Jobs</h1>
+
+  <section class="feature" aria-labelledby="founders-title">
+    <div>
+      <h2 id="founders-title">Startup Founders</h2>
+      <p class="muted">
+        Founders who are hiring now, with an email or phone number they or their company published.
+      </p>
+    </div>
+    <a class="button" routerLink="/find-jobs/founders">See Founders</a>
+  </section>
+
+  <div class="filters">
+    <div class="choices" role="group" aria-label="Kind of work">
+      <button
+        class="secondary"
+        type="button"
+        [attr.aria-pressed]="role() === 'development'"
+        (click)="choose('development', place())"
+      >
+        Development
+      </button>
+      <button
+        class="secondary"
+        type="button"
+        [attr.aria-pressed]="role() === 'design'"
+        (click)="choose('design', place())"
+      >
+        Design
+      </button>
+    </div>
+    <label>
+      Location
+      <select #where (change)="choose(role(), where.value)">
+        <option value="india">Anywhere in India</option>
+        <option value="remote-india">Remote, India</option>
+        <option value="worldwide">Remote, Worldwide</option>
+        <optgroup label="Cities">
+          @for (city of cities; track city) {
+            <option>{{ city }}</option>
+          }
+        </optgroup>
+      </select>
+    </label>
+  </div>
+
+  <p class="error" role="alert">{{ error() }}</p>
+  @if (jobs().length) {
+    <p role="status">
+      Found {{ total().toLocaleString() }} {{ total() === 1 ? 'job' : 'jobs' }}, showing
+      {{ jobs().length.toLocaleString() }}
+    </p>
+    <ul class="cards">
+      @for (job of jobs(); track job.id) {
+        <li>
+          <div class="main">
+            <h2>{{ job.title }}</h2>
+            <p>{{ job.company }}</p>
+            <p class="muted">
+              {{ job.place }}{{ job.remote && !job.place.includes('Remote') ? ', remote' : '' }}
+            </p>
+            <p class="muted">{{ job.salary || 'Salary not listed' }}</p>
+            @if (job.experience) {
+              <p class="muted">{{ job.experience }}</p>
+            }
+            @if (job.skills.length) {
+              <ul class="tags" aria-label="Skills">
+                @for (skill of job.skills; track skill) {
+                  <li class="tag">{{ skill }}</li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="side">
+            @if (job.posted) {
+              <p class="muted">Posted {{ job.posted | date: 'd MMMM' }}</p>
+            }
+            <a [href]="job.link" target="_blank" rel="noopener noreferrer"
+              >Open Job<span class="hidden"> {{ job.title }} at {{ job.company }}</span></a
+            >
+            @if (saved().has(job.id)) {
+              <a class="full" routerLink="/pipeline">In Your Pipeline</a>
+            } @else {
+              <button
+                class="secondary full"
+                type="button"
+                [disabled]="saving() === job.id"
+                (click)="save(job)"
+              >
+                Save Job<span class="hidden">: {{ job.title }} at {{ job.company }}</span>
+              </button>
+            }
+            <p class="error full" role="alert">
+              {{ saveError() === job.id ? "Couldn't save this job. Try again." : '' }}
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (!busy() && !error()) {
+    <p>No recent jobs here. Try another location.</p>
+  }
+
+  @if (busy()) {
+    <p class="loading muted" role="status">Finding jobs<app-loading-spinner /></p>
+  } @else if (error()) {
+    <button class="start" type="button" (click)="load(next() ?? 0)">Try Again</button>
+  } @else if (next(); as offset) {
+    <button class="secondary start" type="button" (click)="load(offset)">Show More Jobs</button>
+  }
+  <p class="muted">
+    Jobs from <a href="https://freehire.me" target="_blank" rel="noopener noreferrer">FreeHire</a>,
+    posted in the last 14 days. Senior roles, repeats and roles asking for over 3 years are left
+    out.
+  </p>
+</div>

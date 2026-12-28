@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
 import { loadLoginScreen, signedIn } from '../features/auth';
 import { loadHomeScreen } from '../features/home';
-import { loadInboxScreen } from '../features/inbox';
 import { loadPipelineScreen } from '../features/pipeline';
 import { loadPrepScreen } from '../features/prep';
-import { loadFindJobsScreen } from '../features/find-jobs';
+import { loadFindJobsScreen, loadFoundersScreen } from '../features/find-jobs';
 import { loadResumeScreen, loadScoreScreen } from '../features/resume';
 import { loadSettingsScreen } from '../features/settings';
 import { loadTodayScreen } from '../features/today';
+import { loadTrackerScreen } from '../features/tracker';
 
 export const routes: Routes = [
   { path: 'login', loadComponent: loadLoginScreen },
@@ -20,8 +20,13 @@ export const routes: Routes = [
       { path: 'today', title: 'Today - NuvoAI', loadComponent: loadTodayScreen },
       { path: 'resume', title: 'Resume - NuvoAI', loadComponent: loadResumeScreen },
       { path: 'resume/score', title: 'Resume Score - NuvoAI', loadComponent: loadScoreScreen },
-      { path: 'inbox', title: 'Inbox - NuvoAI', loadComponent: loadInboxScreen },
+      { path: 'tracker', title: 'Tracker - NuvoAI', loadComponent: loadTrackerScreen },
       { path: 'find-jobs', title: 'Find Jobs - NuvoAI', loadComponent: loadFindJobsScreen },
+      {
+        path: 'find-jobs/founders',
+        title: 'Startup Founders - NuvoAI',
+        loadComponent: loadFoundersScreen,
+      },
       { path: 'pipeline', title: 'Pipeline - NuvoAI', loadComponent: loadPipelineScreen },
       { path: 'prep', title: 'Prep - NuvoAI', loadComponent: loadPrepScreen },
       { path: 'settings', title: 'Settings - NuvoAI', loadComponent: loadSettingsScreen },

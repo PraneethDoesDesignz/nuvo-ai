@@ -27,11 +27,13 @@ export const MENU_GROUPS = [
     name: 'Jobs',
     items: [
       {
-        label: 'Inbox',
-        link: '/inbox',
+        label: 'Tracker',
+        link: '/tracker',
         icon: [
-          'M22 12h-6l-2 3h-4l-2-3H2',
-          'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+          'M12 3v18',
+          'M3 9h18',
+          'M3 15h18',
+          'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z',
         ],
       },
       { label: 'Pipeline', link: '/pipeline', icon: ['M6 5v11', 'M12 5v6', 'M18 5v14'] },

@@ -10,9 +10,7 @@ export function rewriteTargets(text: string, labels: ResumeLabels) {
 
   const work = labels.bullets.flatMap(({ start, end, result }) => {
     const fixes = gaps.find((gap) => gap.start === start)?.fixes ?? [];
-    const missingResult = result === 'measured' ? 0 : 1;
-    // Only the person can add a missing number, so that alone is no reason to touch a line.
-    if (result !== 'none' && fixes.length <= missingResult) return [];
+    if (!fixes.length) return [];
     const entry = entryOf(start);
     const siblings = labels.bullets.filter((b) => entryOf(b.start) === entry);
     const count = (tense: string) => siblings.filter((b) => b.tense === tense).length;

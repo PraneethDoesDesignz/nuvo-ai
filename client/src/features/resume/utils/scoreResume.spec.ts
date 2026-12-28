@@ -40,8 +40,8 @@ describe('scoreResume', () => {
   const score = scoreResume(text, labels);
 
   it('adds up, and gives the same result twice', () => {
-    expect(score.areas.map((a) => a.points)).toEqual([15, 16, 17, 15, 10]);
-    expect(score.total).toBe(73);
+    expect(score.areas.map((a) => a.points)).toEqual([15, 13, 15, 15, 8, 10, 4]);
+    expect(score.total).toBe(80);
     expect(scoreResume(text, labels)).toEqual(score);
   });
 
@@ -58,21 +58,41 @@ describe('scoreResume', () => {
   it('quotes a real line in every line gap', () => {
     const flat = text.replaceAll('\n', ' ');
     const quoted = score.gaps.filter((gap) => gap.line);
-    expect(quoted).toHaveLength(2);
+    expect(quoted).toHaveLength(1);
     for (const gap of quoted) expect(flat).toContain(gap.line);
     expect(quoted[0].fixes.join(' ')).toContain('How many people used the website?');
     expect(quoted[0].where).toBe('Developer, Fieldwork Studio, 2023 - 2025');
   });
 
-  it('does not accept a measured result without a number', () => {
+  it('gives a clear result as much as one with a number', () => {
     const only = (result: 'measured' | 'clear') =>
-      scoreResume(text, { ...labels, bullets: [{ ...bullet, start: 7, end: 7, result }] }).total;
+      scoreResume(text, { ...labels, bullets: [{ ...bullet, start: 5, end: 6, result }] }).total;
     expect(only('measured')).toBe(only('clear'));
+  });
+
+  it('gives every lost point to a suggestion, split into wording and facts', () => {
+    const none = { roles: [], projects: [], education: [], bullets: [] };
+    const cases: [string, ResumeLabels][] = [
+      [text, labels],
+      [text, { ...labels, bullets: [] }],
+      [text, { ...labels, projects: [] }],
+      [text, { ...labels, roles: [] }],
+      [text, { ...labels, bullets: labels.bullets.slice(2) }],
+      ['hello', none],
+    ];
+    for (const [resume, found] of cases) {
+      const { total, gaps, reach } = scoreResume(resume, found);
+      const lost = gaps.reduce((sum, gap) => sum + gap.points, 0);
+      expect(total + reach.wording + reach.fact).toBe(100);
+      expect(Math.min(reach.wording, reach.fact)).toBeGreaterThanOrEqual(0);
+      // Each of the seven areas is rounded.
+      expect(Math.abs(100 - total - lost)).toBeLessThanOrEqual(3.5);
+    }
   });
 
   it('handles a resume with nothing recognised', () => {
     const empty = scoreResume('hello', { roles: [], projects: [], education: [], bullets: [] });
-    expect(empty.total).toBe(5);
+    expect(empty.total).toBe(2);
     expect(empty.gaps.every((gap) => gap.points > 0)).toBe(true);
   });
 });

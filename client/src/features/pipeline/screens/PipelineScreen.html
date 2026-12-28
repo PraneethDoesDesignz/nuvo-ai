@@ -1,0 +1,107 @@
+<div class="page wide">
+  <app-breadcrumbs [trail]="[{ label: 'Pipeline' }]" />
+  <div class="title">
+    <h1>Pipeline</h1>
+    @if (jobs()) {
+      <button type="button" [disabled]="busy()" (click)="add()">New Job</button>
+    }
+  </div>
+  <p class="error" role="alert">{{ deleting() ? '' : error() }}</p>
+
+  @if (jobs()?.length) {
+    <div class="stages">
+      @for (stage of board(); track stage.name) {
+        <section [attr.aria-label]="stage.name">
+          <h2>
+            {{ stage.name }} <span class="nuvo-figure muted">{{ stage.jobs.length }}</span>
+          </h2>
+          @for (job of stage.jobs; track job.id) {
+            <ng-container
+              [ngTemplateOutlet]="card"
+              [ngTemplateOutletContext]="{ $implicit: job }"
+            />
+          } @empty {
+            <p class="muted">No jobs at this stage.</p>
+          }
+        </section>
+      }
+    </div>
+    @if (closedJobs().length) {
+      <section aria-label="Closed">
+        <h2>
+          Closed <span class="nuvo-figure muted">{{ closedJobs().length }}</span>
+        </h2>
+        <div class="closed">
+          @for (job of closedJobs(); track job.id) {
+            <ng-container
+              [ngTemplateOutlet]="card"
+              [ngTemplateOutletContext]="{ $implicit: job }"
+            />
+          }
+        </div>
+      </section>
+    }
+  } @else if (jobs()) {
+    <p>
+      Keep every job you save or apply to in one place. Save one from
+      <a routerLink="/find-jobs">Find Jobs</a>, or add one you found somewhere else.
+    </p>
+  } @else if (busy()) {
+    <p class="loading muted" role="status">Loading your jobs<app-loading-spinner /></p>
+  } @else {
+    <button class="retry" type="button" (click)="load()">Try Again</button>
+  }
+
+  @if (open(); as job) {
+    <app-job-panel
+      [job]="job"
+      [state]="state()"
+      (changed)="change(job, $event)"
+      (deleted)="askToDelete(job)"
+      (closed)="openId.set(null)"
+    />
+  }
+  @if (deleting(); as job) {
+    <app-confirm-dialog
+      heading="Delete this job?"
+      confirmLabel="Delete Job"
+      busyLabel="Deleting…"
+      [busy]="busy()"
+      [error]="error()"
+      (confirmed)="remove()"
+      (closed)="deleting.set(null)"
+    >
+      This permanently deletes {{ job.title || 'this job' }} and your notes about it. It can't be
+      undone. To keep a record, set its stage to Closed instead.
+    </app-confirm-dialog>
+  }
+</div>
+
+<ng-template #card let-job>
+  <article>
+    <h3>
+      <button type="button" class="open" aria-haspopup="dialog" (click)="show(job)">
+        {{ job.title || 'No title yet' }}
+      </button>
+    </h3>
+    @if (job.company) {
+      <p>{{ job.company }}</p>
+    }
+    @if (job.next_step) {
+      <p>Next: {{ job.next_step }}</p>
+    }
+    @if (job.applied_on) {
+      <p class="muted">Applied {{ job.applied_on | date: 'd MMM y' }}</p>
+    }
+    <select
+      #stage
+      [id]="'stage-' + job.id"
+      [attr.aria-label]="'Stage of ' + (job.title || 'this job')"
+      (change)="move(job, stage.value)"
+    >
+      @for (option of stages; track option) {
+        <option [selected]="option === job.stage">{{ option }}</option>
+      }
+    </select>
+  </article>
+</ng-template>

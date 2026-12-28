@@ -1,0 +1,62 @@
+<h3 id="chat-title">Chat With NuvoAI</h3>
+<p class="muted">
+  Paste the suggestions you copied, or say what to change. Add the facts they ask for, such as
+  numbers or tools, because I only write what you or your resume tell me.
+</p>
+
+@if (messages().length) {
+  <div #thread class="thread" tabindex="0" role="region" aria-labelledby="chat-title">
+    @if (shown().length < messages().length) {
+      <button class="secondary previous" type="button" (click)="loadPrevious()">
+        Load Previous Chats
+      </button>
+    }
+    <ol role="log" aria-labelledby="chat-title">
+      @for (message of shown(); track message) {
+        <li [class.you]="message.from === 'you'">
+          @if (message.from === 'nuvo') {
+            <img src="/assets/icons/favicon.svg" alt="NuvoAI" width="40" height="40" />
+          } @else {
+            <span class="hidden">You: </span>
+          }
+          <div>
+            @if (message.done) {
+              <p class="done">{{ message.done }}</p>
+            }
+            @if (message.lines?.length) {
+              <ul>
+                @for (line of message.lines; track $index) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            }
+            <p>{{ message.text }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+}
+
+<form (submit)="submit($event)">
+  <label>
+    Your message
+    <textarea
+      rows="5"
+      [maxLength]="longest"
+      [value]="draft()"
+      [readOnly]="sending()"
+      (input)="draft.set($any($event.target).value)"
+    ></textarea>
+  </label>
+  <p class="error" role="alert">{{ error() }}</p>
+  <div class="actions">
+    <button type="submit" [disabled]="sending() || !draft().trim()">
+      {{ sending() ? 'Rewriting…' : 'Send' }}
+      @if (sending()) {
+        <app-loading-spinner />
+      }
+    </button>
+    <ng-content />
+  </div>
+</form>
